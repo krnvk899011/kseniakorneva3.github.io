@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Калькулятор стоимости услуг для техники</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .calculator-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            padding: 40px;
+            width: 100%;
+            max-width: 550px;
+            transition: all 0.3s ease;
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #444;
+            font-size: 15px;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e5ee;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        input[type="number"]:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            outline: none;
+        }
+
+        input[type="number"].error {
+            border-color: #e74c3c;
+            background-color: #fdf2f2;
+        }
+
+        .error-message {
+            color: #e74c3c;
+            font-size: 13px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .radio-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 5px;
+        }
+
+        .radio-option {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            border: 2px solid #e1e5ee;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .radio-option:hover {
+            border-color: #667eea;
+            background-color: #f8f9ff;
+        }
+
+        .radio-option input {
+            margin-right: 10px;
+            transform: scale(1.2);
+        }
+
+        .dynamic-section {
+            margin-top: 20px;
+            padding: 20px;
+            background-color: #f8f9ff;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+            transition: all 0.3s ease;
+            opacity: 1;
+            max-height: 200px;
+            overflow: hidden;
+        }
+
+        .dynamic-section.hidden {
+            opacity: 0;
+            max-height: 0;
+            padding: 0;
+            margin: 0;
+            border: none;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e5ee;
+            border-radius: 10px;
+            font-size: 16px;
+            background-color: white;
+            transition: all 0.3s;
+        }
+
+        select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            outline: none;
+        }
+
+        .checkbox-option {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            border: 2px solid #e1e5ee;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .checkbox-option:hover {
+            border-color: #667eea;
+            background-color: #f8f9ff;
+        }
+
+        .checkbox-option input {
+            margin-right: 10px;
+            transform: scale(1.2);
+        }
+
+        .service-description {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+            font-style: italic;
+        }
+
+        .result {
+            margin-top: 30px;
+            padding: 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            text-align: center;
+            color: white;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .result h3 {
+            margin-bottom: 10px;
+            font-size: 18px;
+            opacity: 0.9;
+        }
+
+        .price {
+            font-size: 36px;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+
+        .details {
+            font-size: 14px;
+            opacity: 0.8;
+            margin-top: 10px;
+            line-height: 1.4;
+        }
+
+        @media (max-width: 480px) {
+            .calculator-container {
+                padding: 25px;
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+            
+            .price {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator-container">
+        <h1>Калькулятор стоимости услуг для техники</h1>
+        <p class="subtitle">Рассчитайте стоимость услуг по настройке и обслуживанию техники</p>
+        
+        <form id="calculatorForm">
+            <div class="form-group">
+                <label for="quantity">Количество устройств:</label>
+                <input type="number" id="quantity" min="1" value="1" required 
+                       placeholder="Введите количество устройств">
+                <div class="error-message" id="quantityError">
+                    Пожалуйста, введите положительное число (от 1 и выше)
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Тип услуги:</label>
+                <div class="radio-group">
+                    <label class="radio-option">
+                        <input type="radio" name="serviceType" value="diagnostic" checked>
+                        Диагностика устройства
+                        <div class="service-description"></div>
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="serviceType" value="os">
+                        Установка ОС
+                        <div class="service-description"></div>
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="serviceType" value="warranty">
+                        Расширенная гарантия
+                        <div class="service-description"></div>
+                    </label>
+                </div>
+            </div>
+            
+            <div id="dynamicSection" class="dynamic-section hidden">
+                <!-- Динамическое содержимое будет здесь -->
+            </div>
+            
+            <div class="result">
+                <h3>Общая стоимость:</h3>
+                <div class="price" id="totalPrice">800 руб.</div>
+                <div class="details" id="priceDetails">Диагностика устройства × 1</div>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Элементы DOM
+            const quantityInput = document.getElementById('quantity');
+            const quantityError = document.getElementById('quantityError');
+            const serviceTypeRadios = document.querySelectorAll('input[name="serviceType"]');
+            const dynamicSection = document.getElementById('dynamicSection');
+            const totalPriceElement = document.getElementById('totalPrice');
+            const priceDetailsElement = document.getElementById('priceDetails');
+            
+            // Базовая цена для каждого типа услуги
+            const basePrices = {
+                diagnostic: 800,
+                os: 1500,
+                warranty: 2000
+            };
+            
+            // Опции для установки ОС (ТОЛЬКО СЕЛЕКТ - второй тип)
+            const osOptions = {
+                windows: { name: "Windows 10/11", price: 0 },
+                linux: { name: "Linux (Ubuntu)", price: 500 },
+                macos: { name: "macOS", price: 1000 }
+            };
+            
+            // Свойство для гарантии (ТОЛЬКО ЧЕКБОКС - третий тип)
+            const warrantyProperty = {
+                name: "Экспресс-обслуживание",
+                price: 500
+            };
+            
+            // Текущие значения
+            let currentServiceType = 'diagnostic';
+            let currentOsOption = 'windows';
+            let currentWarrantyProperty = false;
+            
+            // Валидация количества
+            function validateQuantity() {
+                const value = quantityInput.value.trim();
+                const numberValue = parseInt(value);
+                
+                // Проверка на пустое значение
+                if (value === '') {
+                    quantityError.textContent = 'Поле не может быть пустым';
+                    quantityError.classList.add('show');
+                    quantityInput.classList.add('error');
+                    return false;
+                }
+                
+                // Проверка на положительное число
+                if (isNaN(numberValue) || numberValue < 1 || !Number.isInteger(numberValue)) {
+                    quantityError.textContent = 'Введите целое положительное число (от 1 и выше)';
+                    quantityError.classList.add('show');
+                    quantityInput.classList.add('error');
+                    return false;
+                }
+                
+                // Проверка на слишком большое число (опционально)
+                if (numberValue > 1000) {
+                    quantityError.textContent = 'Количество не может превышать 1000';
+                    quantityError.classList.add('show');
+                    quantityInput.classList.add('error');
+                    return false;
+                }
+                
+                // Валидация пройдена
+                quantityError.classList.remove('show');
+                quantityInput.classList.remove('error');
+                return true;
+            }
+            
+            // Инициализация калькулятора
+            function initCalculator() {
+                updateDynamicSection();
+                calculatePrice();
+                
+                // Обработчики событий
+                quantityInput.addEventListener('input', function() {
+                    validateQuantity();
+                    calculatePrice();
+                });
+                
+                quantityInput.addEventListener('blur', validateQuantity);
+                
+                // Запрет ввода отрицательных чисел и букв
+                quantityInput.addEventListener('keydown', function(e) {
+                    // Разрешаем: цифры, Backspace, Delete, Tab, стрелки
+                    if (
+                        (e.key >= '0' && e.key <= '9') ||
+                        e.key === 'Backspace' ||
+                        e.key === 'Delete' ||
+                        e.key === 'Tab' ||
+                        e.key === 'ArrowLeft' ||
+                        e.key === 'ArrowRight' ||
+                        e.key === 'ArrowUp' ||
+                        e.key === 'ArrowDown'
+                    ) {
+                        return;
+                    }
+                    
+                    // Запрещаем все остальные символы
+                    e.preventDefault();
+                });
+                
+                // Запрет ввода через вставку нечисловых значений
+                quantityInput.addEventListener('paste', function(e) {
+                    const pasteData = e.clipboardData.getData('text');
+                    if (!/^\d+$/.test(pasteData)) {
+                        e.preventDefault();
+                    }
+                });
+                
+                serviceTypeRadios.forEach(radio => {
+                    radio.addEventListener('change', function() {
+                        currentServiceType = this.value;
+                        updateDynamicSection();
+                        calculatePrice();
+                    });
+                });
+            }
+            
+            // Обновление динамической секции СТРОГО по требованиям
+            function updateDynamicSection() {
+                dynamicSection.innerHTML = '';
+                dynamicSection.classList.remove('hidden');
+                
+                switch(currentServiceType) {
+                    case 'diagnostic':
+                        // ПЕРВЫЙ ТИП: не имеет дополнительных опций и свойств
+                        dynamicSection.classList.add('hidden');
+                        break;
+                        
+                    case 'os':
+                        // ВТОРОЙ ТИП: имеет только опции (селект отображается, чекбокс – нет)
+                        dynamicSection.innerHTML = `
+                            <div class="form-group">
+                                <label for="osOption">Выберите операционную систему:</label>
+                                <select id="osOption">
+                                    <option value="windows">Windows 10/11 (+0 руб.)</option>
+                                    <option value="linux">Linux (Ubuntu) (+500 руб.)</option>
+                                    <option value="macos">macOS (+1000 руб.)</option>
+                                </select>
+                            </div>
+                        `;
+                        
+                        const osSelect = document.getElementById('osOption');
+                        osSelect.value = currentOsOption;
+                        osSelect.addEventListener('change', function() {
+                            currentOsOption = this.value;
+                            calculatePrice();
+                        });
+                        break;
+                        
+                    case 'warranty':
+                        // ТРЕТИЙ ТИП: имеет только свойство (селект не отображается, чекбокс отображается)
+                        dynamicSection.innerHTML = `
+                            <div class="form-group">
+                                <label class="checkbox-option">
+                                    <input type="checkbox" id="warrantyProperty">
+                                    ${warrantyProperty.name} (+${warrantyProperty.price} руб.)
+                                    <div class="service-description">Приоритетное обслуживание в течение 24 часов</div>
+                                </label>
+                            </div>
+                        `;
+                        
+                        const warrantyCheckbox = document.getElementById('warrantyProperty');
+                        warrantyCheckbox.checked = currentWarrantyProperty;
+                        warrantyCheckbox.addEventListener('change', function() {
+                            currentWarrantyProperty = this.checked;
+                            calculatePrice();
+                        });
+                        break;
+                }
+            }
+            
+            // Расчет стоимости
+            function calculatePrice() {
+                // Проверяем валидность количества перед расчетом
+                if (!validateQuantity()) {
+                    totalPriceElement.textContent = '0 руб.';
+                    priceDetailsElement.textContent = 'Введите корректное количество устройств';
+                    return;
+                }
+                
+                const quantity = parseInt(quantityInput.value);
+                let basePrice = basePrices[currentServiceType];
+                let additionalPrice = 0;
+                
+                // Расчет дополнительной стоимости в зависимости от типа услуги
+                switch(currentServiceType) {
+                    case 'os':
+                        // Только опция из селекта
+                        additionalPrice += osOptions[currentOsOption].price;
+                        break;
+                        
+                    case 'warranty':
+                        // Только свойство из чекбокса
+                        if (currentWarrantyProperty) {
+                            additionalPrice += warrantyProperty.price;
+                        }
+                        break;
+                }
+                
+                // Общая стоимость
+                const totalPrice = (basePrice + additionalPrice) * quantity;
+                
+                // Обновление интерфейса
+                totalPriceElement.textContent = `${totalPrice} руб.`;
+                
+                // Детали расчета
+                let details = '';
+                switch(currentServiceType) {
+                    case 'diagnostic':
+                        details = `Диагностика устройства × ${quantity}`;
+                        break;
+                    case 'os':
+                        details = `Установка ${osOptions[currentOsOption].name} × ${quantity}`;
+                        break;
+                    case 'warranty':
+                        let warrantyDetails = `Расширенная гарантия`;
+                        if (currentWarrantyProperty) {
+                            warrantyDetails += ` + ${warrantyProperty.name}`;
+                        }
+                        details = `${warrantyDetails} × ${quantity}`;
+                        break;
+                }
+                priceDetailsElement.textContent = details;
+            }
+            
+            // Запуск калькулятора
+            initCalculator();
+        });
+    </script>
+</body>
+</html>
